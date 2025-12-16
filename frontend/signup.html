@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signup</title>
+    <link rel="stylesheet" href="CSS/sigup.css" />
+    <link
+      href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="wrapper">
+      <form id="signupForm">
+        <div class="title">
+          <h2>Create Account</h2>
+          <br />
+          <h4>Join EEDC Weather Predict to start monitoring power outages</h4>
+        </div>
+
+        <div class="input-box">
+          <input
+            type="text"
+            id="Username"
+            name="Username"
+            placeholder="Username:"
+            required
+          />
+          <i class="bx bxs-user"></i>
+          <span class="error" id="usernameError"></span>
+        </div>
+
+        <div class="input-box">
+          <input
+            type="email"
+            id="Email"
+            name="Email"
+            placeholder="Email:"
+            required
+          />
+          <i class="bx bxs-envelope-open"></i>
+          <span class="error" id="emailError"></span>
+        </div>
+
+        <div class="input-box">
+          <input
+            type="password"
+            id="Password"
+            name="Password"
+            placeholder="Password:"
+            required
+          />
+          <i class="bx bxs-lock-alt"></i>
+          <span class="error" id="passwordError"></span>
+        </div>
+
+        <div class="input-box">
+          <input
+            type="password"
+            id="ConfirmPassword"
+            name="ConfirmPassword"
+            placeholder="Confirm Password:"
+            required
+          />
+          <i class="bx bxs-lock-alt"></i>
+          <span class="error" id="confirmPasswordError"></span>
+        </div>
+
+        <div>
+          <button type="submit" class="btn">⛈️ Create Account</button>
+        </div>
+
+        <div class="signup-link">
+          <h5>
+            Already have an account? <a href="login.html" id="signup">Login</a>
+          </h5>
+        </div>
+      </form>
+    </div>
+
+    <script src="./Javascript/js/signup.js"></script>
+  </body>
+</html>

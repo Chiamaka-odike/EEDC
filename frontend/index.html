@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather</title>
+    <link rel="stylesheet" href="CSS/index.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css"
+      integrity="sha512-DxV+EoADOkOygM4IR9yXP8Sb2qwgidEmeqAEmDKIOfPRQZOWbXCzLC6vjbZyy0vPisbH2SyW27+ddLVCN+OMzQ=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="nav">
+        <div class="nav-container">
+          <div class="cloud">
+            <i class="fa-solid fa-cloud-rain"></i>
+            <i class="fa-solid fa-bolt-lightning"></i>
+          </div>
+          <div class="icon">
+            <h2>EEDC Weather Predictor</h2>
+            <p>Power Outage Prediction Dashboard</p>
+          </div>
+        </div>
+        <div class="logout">
+          <button type="button" id="logoutBtn" class="button">Logout</button>
+        </div>
+      </div>
+      <div class="intro">
+        <img
+          src="ChatGPT Image Aug 15, 2025, 11_06_01 AM.png"
+          alt=""
+          width="200px"
+          height="200px"
+        />
+        <br />
+        <h1>Worried About the weather?</h1>
+
+        <h3>Predict Power disruptions in a click</h3>
+
+        <p>Powered by AI and Weather Data</p>
+      </div>
+      <div class="intro2">
+        <h1>EEDC Weather Predictor</h1>
+        <p>
+          A weather-based power outage prediction system for the Enugu
+          Electricity Distribution Company (EEDC) service areas.
+        </p>
+      </div>
+      <div class="header">
+        <div class="form-container">
+          <form id="predictionForm">
+            <!-- Header -->
+            <div class="head">
+              <h3>Power Outage Prediction</h3>
+              <p>
+                Enter weather conditions to predict potential power predictions
+                in Nsukka
+              </p>
+            </div>
+
+            <!-- Row 1 -->
+            <div class="pair1">
+              <div>
+                <i class="fa-solid fa-location-dot"></i>
+                <label for="Location">Location:</label>
+                <select id="Location" name="Location">
+                  <option value="" selected hidden>Select a Location</option>
+                  <option value="0">Hilltop</option>
+                  <option value="1">Obimo</option>
+                  <option value="2">Ikenga</option>
+                  <option value="3">Nsukka Central</option>
+                  <option value="4">Onuiyi</option>
+                  <option value="5">Ede-oballa</option>
+                  <option value="6">University Road</option>
+                  <option value="7">Alu Udele</option>
+                  <option value="8">Odenigbo</option>
+                </select>
+              </div>
+
+              <div>
+                <i class="fa-solid fa-calendar"></i>
+                <label for="date">Date:</label>
+                <input type="date" id="date" name="date" />
+              </div>
+
+              <div>
+                <i class="fa-solid fa-temperature-half"></i>
+                <label for="ramt">Rainfall amount (mm):</label>
+                <input type="number" id="ramt" name="ramt" placeholder="0.0" />
+              </div>
+
+              <div>
+                <label for="infrTyp">Infrastructure Type:</label>
+                <select id="infrTyp" name="infrTyp">
+                  <option value="" selected hidden>
+                    Select Infrastructure Type
+                  </option>
+                  <option value="0">Overhead Line</option>
+                  <option value="1">Underground Cable</option>
+                  <option value="2">Transformer</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="pair2">
+              <div>
+                <i class="fa-solid fa-clock"></i>
+                <label for="rdur">Rainfall duration (mins):</label>
+                <input type="number" id="rdur" name="rdur" placeholder="0" />
+              </div>
+
+              <div>
+                <i class="fa-solid fa-bolt"></i>
+                <label for="responsetime">Response Time (mins):</label>
+                <input
+                  type="number"
+                  id="responsetime"
+                  name="responsetime"
+                  placeholder="0"
+                />
+              </div>
+
+              <div>
+                <label for="maintStatus">Maintenance Status:</label>
+                <select id="maintStatus" name="maintStatus">
+                  <option value="" selected hidden>
+                    Select Maintenance Status
+                  </option>
+                  <option value="0">Over Due</option>
+                  <option value="1">Due Soon</option>
+                  <option value="2">Upto Date</option>
+                </select>
+              </div>
+
+              <div>
+                <i class="fa-solid fa-cloud-sun"></i>
+                <label for="weatherCondition">Weather Condition:</label>
+                <select id="weatherCondition" name="weatherCondition">
+                  <option value="" selected hidden>
+                    Select Weather Condition
+                  </option>
+                  <option value="0">Thunderstorm</option>
+                  <option value="1">Windy</option>
+                  <option value="2">Cloudy</option>
+                  <option value="3">Rain</option>
+                  <option value="4">Clear</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="Predict-button">
+              <button type="submit" class="btn">Predict Disruption</button>
+            </div>
+          </form>
+        </div>
+        <div class="side">
+          <div class="system-status">
+            <h3>System Status</h3>
+            <div id="status">
+              <ul>
+                <li>Weather API: Online</li>
+                <li>Data Source: EEDC Historical Data</li>
+                <li>Prediction Model: Active</li>
+                <li>Database: Connected</li>
+              </ul>
+            </div>
+          </div>
+          <div class="recent-predictions">
+            <h3>Recent Predictions</h3>
+            <div id="predicts">
+              <p id="predictionsLoadingIndicator">Loading..</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="about">
+        <h1>About EEDC weather Predictor</h1>
+        <p>
+          Advanced Weather-based power outage prediction system designed
+          specifically for the Enugu Electricity Distribution Company(EEDC)
+          service areas
+        </p>
+        <div class="info">
+          <div class="slots">
+            <i class="fa-solid fa-cloud-bolt"></i>
+            <h3>Weather Intelligence</h3>
+            <div class="paragraph">
+              <p>
+                Real time weather data analysis combined with historical
+                maintenance reports to predict power disruptions with high
+                accuracy.
+              </p>
+            </div>
+          </div>
+          <div class="slots">
+            <i class="fa-solid fa-bolt-lightning"></i>
+            <h3>Proactive maintenance</h3>
+            <div class="paragraph">
+              <p>
+                Enable EEDC teams to prepare for weather related outages and
+                deploy resources efficiently across the distribution network.
+              </p>
+            </div>
+          </div>
+          <div class="slots">
+            <i class="fa-solid fa-user-group"></i>
+            <h3>Customer Empowerment</h3>
+            <div class="paragraph">
+              <p>
+                Provide customers with timely information on potential outages,
+                allowing them to plan ahead and minimize disruptions to their
+                daily lives.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="body">
+        <h1>Serving the EEDC Network</h1>
+        <h3>
+          Covering and monitoring different parts of Nsukka with intelligent
+          power outage predictions based on weather patterns and infrastructure
+          data.
+        </h3>
+        <div class="stats">
+          <div class="detail">
+            <p>9</p>
+            <p>Service areas</p>
+          </div>
+          <div class="detail">
+            <p>94%</p>
+            <p>Accuracy Rate</p>
+          </div>
+          <div class="detail">
+            <p>24/7</p>
+            <p>Monitoring</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <p>
+          &copy; 2025 EEDC Weather Predictor. All rights reserved. | Designed by
+          Amaka Odike
+        </p>
+      </div>
+    </div>
+  </body>
+  <script src="./Javascript/js/index.js"></script>
+</html>
