@@ -11,11 +11,14 @@ from datetime import timedelta
 import pickle
 import numpy as np
 import pandas as pd
+import os
 
 app = Flask(__name__)
 
-app.config['SQLALCHEMY_DATABASE_URI'] = "sqlite:///app.db"
-app.config['JWT_SECRET_KEY'] = "dev-secret"
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv(
+    "DATABASE_URL", "sqlite:///app.db"
+)
+app.config['JWT_SECRET_KEY'] = os.getenv("JWT_SECRET_KEY", "dev-secret")
 app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(minutes=30)
 
 with open("outage_ml_bundle.pkl", "rb") as f:
@@ -209,4 +212,6 @@ def predict_outage():
     except Exception as e:
         return jsonify({"error": str(e)}), 400
 
-app.run(debug=True)
+
+if __name__ == "__main__":
+    app.run(debug=True)
