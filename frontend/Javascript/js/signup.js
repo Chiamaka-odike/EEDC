@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", function () {
     //why is confirm password not saved?
     const user = { username, email, password };
 
-    const response = await fetch("http://127.0.0.1:5000/register", {
+    const response = await fetch("https://eedc-production.up.railway.app/register", {
       method: "POST",
       body: JSON.stringify({
         username: username,

@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
       "predictionsLoadingIndicator"
     );
     try {
-      const response = await fetch("http://localhost:5000/recent_predictions", {
+      const response = await fetch("https://eedc-production.up.railway.app/recent_predictions", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
