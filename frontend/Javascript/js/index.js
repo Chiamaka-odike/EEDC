@@ -30,8 +30,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const maintenanceStatusInput = document.getElementById("maintStatus");
   const weatherConditionInput = document.getElementById("weatherCondition");
   const form = document.getElementById("predictionForm");
-    const predictsDiv = document.getElementById("predicts");
-
+  const predictsDiv = document.getElementById("predicts");
 
   form.addEventListener("submit", async function (e) {
     e.preventDefault(); // prevent default form submission
@@ -63,6 +62,14 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user || !user.access_token) {
+      alert("Please log in to make a prediction.");
+      window.location.href = "login.html";
+      return;
+    }
+
     const body = JSON.stringify({
       location: locationVal,
       rainfallMm: rainfallAmountVal,
@@ -76,15 +83,17 @@ document.addEventListener("DOMContentLoaded", function () {
       year,
     });
 
-    const response = await fetch("http://127.0.0.1:5000/predict_outage", {
-      method: "POST",
-      body,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization:
-          "Bearer " + JSON.parse(localStorage.getItem("user")).access_token,
+    const response = await fetch(
+      "https://eedc-production.up.railway.app/predict_outage",
+      {
+        method: "POST",
+        body,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + user.access_token,
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       const errorData = await response.json();
@@ -96,13 +105,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const durationMessage = `It will last for ${
       resultData.predictedDurationMins || 0
     } minutes.`;
-    const message = resultData.outageProbability != 0 ? `There is a ${(resultData.outageProbability * 100).toFixed(
-      2
-    )}% chance that there will ${
-      resultData.outagePredicted == 0 ? "not " : ""
-    }be a power outage. ${
-      resultData.outagePredicted == 1 ? durationMessage : ""
-    }` : "There will not be a power outage.";
+    const message =
+      resultData.outageProbability != 0
+        ? `There is a ${(resultData.outageProbability * 100).toFixed(
+            2,
+          )}% chance that there will ${
+            resultData.outagePredicted == 0 ? "not " : ""
+          }be a power outage. ${
+            resultData.outagePredicted == 1 ? durationMessage : ""
+          }`
+        : "There will not be a power outage.";
 
     alert(message);
     predictsDiv.innerHTML = "<p id='predictionsLoadingIndicator'>Loading..</p>";
@@ -111,23 +123,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const fetchPredictions = async () => {
     const loadingIndicator = document.getElementById(
-      "predictionsLoadingIndicator"
+      "predictionsLoadingIndicator",
     );
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user || !user.access_token) {
+      return;
+    }
     try {
-      const response = await fetch("https://eedc-production.up.railway.app/recent_predictions", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization:
-            "Bearer " + JSON.parse(localStorage.getItem("user")).access_token,
+      const response = await fetch(
+        "https://eedc-production.up.railway.app/recent_predictions",
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + user.access_token,
+          },
         },
-      });
+      );
 
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(
           "Failed to fetch recent predictions: " +
-            (errorData.msg || errorData.error || errorData.message)
+            (errorData.msg || errorData.error || errorData.message),
         );
       }
 
