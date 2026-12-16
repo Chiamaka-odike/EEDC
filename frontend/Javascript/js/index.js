@@ -102,92 +102,144 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const resultData = await response.json();
-    const durationMessage = `It will last for ${
-      resultData.predictedDurationMins || 0
-    } minutes.`;
-    const message =
-      resultData.outageProbability != 0
-        ? `There is a ${(resultData.outageProbability * 100).toFixed(
-            2,
-          )}% chance that there will ${
-            resultData.outagePredicted == 0 ? "not " : ""
-          }be a power outage. ${
-            resultData.outagePredicted == 1 ? durationMessage : ""
-          }`
-        : "There will not be a power outage.";
 
-    alert(message);
-    predictsDiv.innerHTML = "<p id='predictionsLoadingIndicator'>Loading..</p>";
-    fetchPredictions();
-  });
+const predictionResult = document.getElementById("predictionResult");
 
-  const fetchPredictions = async () => {
-    const loadingIndicator = document.getElementById(
-      "predictionsLoadingIndicator",
+const probability = (resultData.outageProbability * 100).toFixed(2);
+
+if (resultData.outagePredicted === 1) {
+  const duration = Number(resultData.predictedDurationMins) || 0;
+  const hours = Math.floor(duration / 60);
+  const minutes = Math.round(duration % 60);
+
+  predictionResult.innerHTML = `
+    <div class="result-header">
+      <h3>Outage Predicted</h3>
+    </div>
+    <h2>${probability}%</h2>
+    <p>Predicted probability of a power outage</p>
+    <div class="result-duration">
+      <strong>Estimated outage duration</strong>
+      <p>${hours} hours ${minutes} minutes</p>
+    </div>
+    <small>This is an ML-generated estimate, not a confirmed outage announcement.</small>
+  `;
+} else {
+  predictionResult.innerHTML = `
+    <div class="result-header">
+      <h3>No Outage Predicted</h3>
+    </div>
+    <h2>${probability}%</h2>
+    <p>Predicted probability of a power outage</p>
+    <div class="result-duration">
+      <strong>Estimated outage duration</strong>
+      <p>Not applicable — no outage was predicted.</p>
+    </div>
+    <small>This prediction does not guarantee uninterrupted electricity supply.</small>
+  `;
+}
+
+predictionResult.hidden = false;
+
+fetchPredictions();
+  });  
+  
+const fetchPredictions = async () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  if (!user || !user.access_token) {
+    return;
+  }
+
+  // Show loading state and clear previously displayed history
+  predictsDiv.innerHTML =
+    "<p id='predictionsLoadingIndicator'>Loading predictions...</p>";
+
+  try {
+    const response = await fetch(
+      "https://eedc-production.up.railway.app/recent_predictions",
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + user.access_token,
+        },
+      },
     );
-    const user = JSON.parse(localStorage.getItem("user"));
 
-    if (!user || !user.access_token) {
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(
+        "Failed to fetch recent predictions: " +
+          (errorData.msg || errorData.error || errorData.message),
+      );
+    }
+
+    const predictionsData = await response.json();
+
+    // Clear loading message and previous results
+    predictsDiv.innerHTML = "";
+
+    if (!predictionsData.histories || predictionsData.histories.length === 0) {
+      predictsDiv.innerHTML = "<p>No recent predictions found.</p>";
       return;
     }
-    try {
-      const response = await fetch(
-        "https://eedc-production.up.railway.app/recent_predictions",
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + user.access_token,
-          },
-        },
-      );
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(
-          "Failed to fetch recent predictions: " +
-            (errorData.msg || errorData.error || errorData.message),
+    const predictionsContainer = document.createElement("div");
+
+    predictionsData.histories.forEach((prediction) => {
+      const locationName =
+        locationValueMap[prediction.location.toString()] ||
+        "Unknown Location";
+
+      const weatherCondition =
+        weatherConditionMap[prediction.weather_condition] ||
+        "Unknown Condition";
+
+      let outageOccurrence;
+
+      if (prediction.outage == 1) {
+        const totalMinutes = Math.round(
+          Number(prediction.outage_duration) || 0
         );
+
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+
+        let durationText = "";
+
+        if (hours > 0 && minutes > 0) {
+          durationText = `${hours} hours ${minutes} minutes`;
+        } else if (hours > 0) {
+          durationText = `${hours} hours`;
+        } else {
+          durationText = `${minutes} minutes`;
+        }
+
+        outageOccurrence = `- Power Outage (${durationText})`;
+      } else {
+        outageOccurrence = "- No Power Outage";
       }
 
-      const predictionsData = await response.json();
-      loadingIndicator.style.display = "none";
+      const predictionDiv = document.createElement("div");
 
-      const predictionsContainer = document.createElement("div");
+      predictionDiv.innerHTML = `
+        <h4>${locationName}</h4>
+        <p>${weatherCondition} ${outageOccurrence}</p>
+      `;
 
-      if (predictionsData.histories.length == 0) {
-        predictionsContainer.innerHTML = "<p>No recent predictions found.</p>";
-        predictsDiv.appendChild(predictionsContainer);
-        return;
-      }
+      predictionsContainer.appendChild(predictionDiv);
+    });
 
-      predictionsData.histories.forEach((prediction) => {
-        const locationName =
-          locationValueMap[prediction.location.toString()] ||
-          "Unknown Location";
-        const weatherCondition =
-          weatherConditionMap[prediction.weather_condition] ||
-          "Unknown Condition";
-        const outageOccurence =
-          prediction.outage == 1
-            ? `- Power Outage(${prediction.outage_duration} mins)`
-            : " - No Power Outage";
-        const predictionDiv = document.createElement("div");
-        predictionDiv.innerHTML = `
-          <h4>${locationName}</h4>
-          <p>${weatherCondition + " " + outageOccurence} </p>
-        `;
-        predictionsContainer.appendChild(predictionDiv);
-      });
+    predictsDiv.appendChild(predictionsContainer);
 
-      predictsDiv.appendChild(predictionsContainer);
-    } catch (error) {
-      console.error("Error fetching recent predictions:", error);
-      alert(error.message || error);
-      loadingIndicator.style.display = "none";
-      predictsDiv.innerHTML = "<p>Error loading recent predictions.</p>";
-    }
-  };
+  } catch (error) {
+    console.error("Error fetching recent predictions:", error);
+    predictsDiv.innerHTML = "<p>Error loading recent predictions.</p>";
+    alert(error.message || error);
+  }
+};
+
 
   fetchPredictions();
 
