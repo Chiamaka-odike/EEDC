@@ -143,7 +143,7 @@ predictionResult.hidden = false;
 
 fetchPredictions();
   });  
-  
+
 const fetchPredictions = async () => {
   const user = JSON.parse(localStorage.getItem("user"));
 
@@ -222,6 +222,7 @@ const fetchPredictions = async () => {
       }
 
       const predictionDiv = document.createElement("div");
+predictionDiv.classList.add("prediction-item");
 
       predictionDiv.innerHTML = `
         <h4>${locationName}</h4>

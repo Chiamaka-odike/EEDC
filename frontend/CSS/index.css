@@ -167,6 +167,22 @@
     border: #fff solid 1px;
 }
 
+.prediction-item {
+    padding: 12px;
+    margin-bottom: 12px;
+    background-color: #fff;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.prediction-item h4 {
+    margin-bottom: 8px;
+}
+
+.prediction-item p {
+    margin: 0;
+}
+
 /* ----------------- FORM FIXES ----------------- */
 form {
     background-color: #fff;
@@ -241,8 +257,42 @@ select:focus {
     .pair2 > div {
         flex: 1 1 100%;
     }
-}
 
+    .stats {
+        flex-wrap: wrap;
+        gap: 20px;
+        margin: 20px 0;
+        font-size: 18px;
+    }
+
+    .header {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-container {
+        width: 100%;
+        max-width: 100%;
+        margin: 20px 0;
+        box-sizing: border-box;
+    }
+
+    .side {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .recent-predictions,
+    .system-status {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #predicts {
+        padding: 10px;
+        box-sizing: border-box;
+    }
+}
 /* Prediction Result Card */
 .prediction-result {
     margin-top: 25px;
