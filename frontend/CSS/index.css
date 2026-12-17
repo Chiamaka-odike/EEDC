@@ -292,6 +292,45 @@ select:focus {
         padding: 10px;
         box-sizing: border-box;
     }
+
+    .about {
+    padding: 15px;
+}
+
+.info {
+    flex-direction: column;
+    gap: 15px;
+    padding: 10px;
+}
+
+.slots {
+    width: 100%;
+    box-sizing: border-box;
+}
+.nav {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+}
+
+.nav-container {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+}
+
+.icon h2 {
+    font-size: 18px;
+}
+
+.icon p {
+    font-size: 12px;
+}
+
+.logout button {
+    padding: 8px 12px;
+    font-size: 13px;
+}
 }
 /* Prediction Result Card */
 .prediction-result {
